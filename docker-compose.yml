@@ -1,0 +1,65 @@
+version: "3.9"
+
+services:
+
+  app:
+    build: .
+    container_name: transposition_app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "8000"
+    environment:
+      # Storage
+      - STORAGE_TYPE=gcs
+      - GCS_BUCKET=acme-scheme-files
+      - GCS_RAW_FOLDER=raw-files
+      - GCS_OUTPUT_FOLDER=automated-generated-files
+      - GCS_SAP_FOLDER=sap-exports
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/gcp-key.json
+      # Database — use container service name and INTERNAL port
+      # Do NOT use the external IP (34.47.x.x) or external port (5433) here
+      - DB_TYPE=postgres
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=app_db
+      - DB_USER=admin
+      - DB_PASSWORD=StrongPassword123
+    volumes:
+      - ./gcp-key.json:/app/gcp-key.json:ro
+    restart: always
+    env_file:
+      - .env
+    networks:
+      - nginx-network
+      - app-network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres-db
+    restart: always
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: StrongPassword123
+      POSTGRES_DB: app_db
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d app_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres-data:
+
+networks:
+  nginx-network:
+    external: true
+  app-network:
+    driver: bridge

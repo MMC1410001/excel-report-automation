@@ -1,0 +1,21 @@
+[server]
+port = 8000
+address = "0.0.0.0"
+headless = true
+enableCORS = false
+enableXsrfProtection = false
+maxUploadSize = 500
+maxMessageSize = 1000
+
+[browser]
+gatherUsageStats = false
+serverAddress = "localhost"
+serverPort = 8000
+
+[theme]
+base = "light"
+primaryColor = "#1D4ED8"
+backgroundColor = "#F4F2EE"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#111827"
+font = "sans serif"
